@@ -5,7 +5,7 @@ export class Player {
   speed = 0;
   acceleration = .01;
   r = 10;
-  c = 'red';
+  c = 'orange';
   mouseButtons = 0;
 
   constructor(public x: number, public y: number) {
