@@ -2,17 +2,16 @@ export class Player {
   tx = 0;
   ty = 0;
   range = 0;
-  width = 30;
+  speed = 0;
+  acceleration = .01;
   r = 10;
   c = 'red';
-  shoot = false;
-  speed = .2;
+  mouseButtons = 0;
 
   constructor(public x: number, public y: number) {
     window.addEventListener('pointermove', this.pointermove);
     window.addEventListener('pointerdown', this.pointerdown);
     window.addEventListener('pointerup', this.pointerup);
-    window.addEventListener('wheel', this.wheel);
   }
 
   pointermove = (e: MouseEvent) => {
@@ -20,26 +19,35 @@ export class Player {
     this.ty = e.y;
   }
 
-  pointerdown = () => {
-    this.shoot = true;
+  pointerdown = (e: MouseEvent) => {
+    this.mouseButtons = e.buttons;
   }
 
-  pointerup = () => {
-    this.shoot = false;
-  }
-
-  wheel = (e: WheelEvent) => {
-    this.width -= e.deltaY / 20;
-    if (this.width < 2) this.width = 5;
-    if (this.width > 90) this.width = 90;
+  pointerup = (e: MouseEvent) => {
+    this.mouseButtons = e.buttons;
   }
 
   move(keys: Record<string, number>, dt: number) {
-    const delta = this.speed * dt;
-    if (keys.w || keys.ArrowUp)    this.y -= delta;
-    if (keys.s || keys.ArrowDown)  this.y += delta;
-    if (keys.a || keys.ArrowLeft)  this.x -= delta;
-    if (keys.d || keys.ArrowRight) this.x += delta;
+    if (keys[' '] || this.mouseButtons) {
+      this.speed += this.acceleration * dt;
+      if (this.speed > 1) this.speed = 1;
+    }
+    else {
+      this.speed -= this.acceleration * dt;
+      if (this.speed < 0) this.speed = 0;
+    }
+
+    const dx = this.tx - this.x;
+    const dy = this.ty - this.y;
+    const d = Math.hypot(dx, dy);
+
+    const vx = dx / d;
+    const vy = dy / d;
+    
+    const delta = this.speed * Math.max(0, d - 50) ** .5 / 20;
+
+    this.x += vx * delta * dt;
+    this.y += vy * delta * dt;
   }
 
   draw(ctx: CanvasRenderingContext2D) {
@@ -48,12 +56,13 @@ export class Player {
     const dx = this.tx - this.x;
     const dy = this.ty - this.y;
 
-    const range = Math.hypot(dx, dy);
+    const range = Math.max(50, Math.hypot(dx, dy));
     const alpha = Math.atan2(dy, dx);
-    const delta = this.width / 180 * Math.PI / 2;
+    const width = 90 * (100 / range) ** 2;
+    const delta = width / 180 * Math.PI / 2;
 
     ctx.lineWidth = 1;
-    ctx.fillStyle = this.shoot ? '#303030' : '#101010';
+    ctx.fillStyle = '#202020';
     ctx.beginPath();
     ctx.arc(this.x, this.y, range, alpha - delta, alpha + delta);
     ctx.lineTo(this.x, this.y);
