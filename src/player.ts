@@ -50,9 +50,7 @@ export class Player {
     this.y += vy * delta * dt;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
-    if (!ctx) throw Error;
-
+  drawRay(ctx: CanvasRenderingContext2D) {
     const dx = this.tx - this.x;
     const dy = this.ty - this.y;
 
@@ -61,13 +59,14 @@ export class Player {
     const width = 90 * (100 / range) ** 2;
     const delta = width / 180 * Math.PI / 2;
 
-    ctx.lineWidth = 1;
     ctx.fillStyle = '#202020';
     ctx.beginPath();
     ctx.arc(this.x, this.y, range, alpha - delta, alpha + delta);
     ctx.lineTo(this.x, this.y);
     ctx.fill();
+  }
 
+  draw(ctx: CanvasRenderingContext2D) {
     ctx.lineWidth = 2;
     ctx.strokeStyle = this.c;
     ctx.beginPath()

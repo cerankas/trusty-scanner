@@ -26,14 +26,22 @@ function animate(t: number) {
   lt = t;
 
   requestAnimationFrame(animate);
-  screen.clear();
   
   player.move(keyboard.keys, dt);
-  player.draw(screen.ctx);
-
   for (const agent of agents) agent.move(dt);
   for (const agent of agents) agent.limit(0, 0, screen.canvas.width, screen.canvas.height);
+  
+  screen.clear();
+  player.drawRay(screen.ctx);
+
+  screen.onlyOverdrawMode();
   for (const agent of agents) agent.draw(screen.ctx);
+  
+  screen.noOverdrawMode();
+  for (const agent of agents) agent.draw(screen.ctx, 'green');
+  
+  screen.normalDrawMode();
+  player.draw(screen.ctx);
 }
 
 

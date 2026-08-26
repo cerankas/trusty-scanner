@@ -13,8 +13,9 @@ export class Agent {
     if (this.y + this.r > maxy) this.dy = -Math.abs(this.dy);
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.strokeStyle = this.c;
+  draw(ctx: CanvasRenderingContext2D, color = '') {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = color || this.c;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.r, 0, 2*Math.PI);
     ctx.stroke();
