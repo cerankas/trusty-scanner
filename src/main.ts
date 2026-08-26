@@ -3,20 +3,39 @@ import { collideAgents } from "./collide";
 import { Keyboard } from "./keyboard";
 import { Player } from "./player";
 import { Screen } from "./screen";
-import { rnd, rnd2 } from "./utils";
+import { rnd } from "./utils";
+import { config } from "./config";
 
 
 const screen = new Screen();
 const keyboard = new Keyboard();
-const player = new Player(screen.canvas.width / 2, screen.canvas.height/2);
+const player = new Player(screen.canvas.width / 2, screen.canvas.height/2, config.r, config.playerColor);
 const agents: Agent[] = [];
 
 
 {
   const maxx = screen.canvas.width;
   const maxy = screen.canvas.height;
-  for (let i = 0; i < 10; i++) agents.push(new Agent(rnd(maxx), rnd(maxy), rnd2(.1), rnd2(.1), 10, 'red'));
-  for (let i = 0; i < 100; i++) agents.push(new Agent(rnd(maxx), rnd(maxy), rnd2(.03), rnd2(.03), 10, 'green'));
+  for (let i = 0; i < config.activeCount; i++) {
+    agents.push(new Agent(
+      rnd(maxx),
+      rnd(maxy), 
+      config.minSpeed + rnd(config.maxSpeed - config.minSpeed),
+      rnd(2 * Math.PI), 
+      config.r,
+      config.activeColor)
+    );
+  }
+  for (let i = 0; i < config.neutralCount; i++) {
+    agents.push(new Agent(
+      rnd(maxx),
+      rnd(maxy),
+      config.minSpeed + rnd(config.maxSpeed - config.minSpeed),
+      rnd(2 * Math.PI), 
+      config.r,
+      config.neutralColor)
+    );
+  }
 }
 
 
@@ -44,7 +63,7 @@ function animate(t: number) {
   for (const agent of agents) agent.draw(screen.ctx);
   
   screen.noOverdrawMode();
-  for (const agent of agents) agent.draw(screen.ctx, 'green');
+  for (const agent of agents) agent.draw(screen.ctx, config.neutralColor);
   
   screen.normalDrawMode();
   player.draw(screen.ctx);

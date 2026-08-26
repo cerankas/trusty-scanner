@@ -3,12 +3,11 @@ export class Player {
   ty = 0;
   range = 0;
   speed = 0;
-  acceleration = .01;
-  r = 10;
-  c = 'orange';
+  acceleration: number;
   mouseButtons = 0;
 
-  constructor(public x: number, public y: number) {
+  constructor(public x: number, public y: number, public r: number, public c: string) {
+    this.acceleration = this.r / 100;
     window.addEventListener('pointermove', this.pointermove);
     window.addEventListener('pointerdown', this.pointerdown);
     window.addEventListener('pointerup', this.pointerup);
@@ -44,7 +43,7 @@ export class Player {
     const vx = dx / d;
     const vy = dy / d;
     
-    const delta = this.speed * Math.max(0, d - 50) ** .5 / 20;
+    const delta = this.speed * Math.max(0, d - 5 * this.r) ** .5 / 20;
 
     this.x += vx * delta * dt;
     this.y += vy * delta * dt;
@@ -54,9 +53,9 @@ export class Player {
     const dx = this.tx - this.x;
     const dy = this.ty - this.y;
 
-    const range = Math.max(50, Math.hypot(dx, dy));
+    const range = Math.max(5 * this.r, Math.hypot(dx, dy));
     const alpha = Math.atan2(dy, dx);
-    const width = 90 * (100 / range) ** 2;
+    const width = 90 * (10 * this.r / range) ** 2;
     const delta = width / 180 * Math.PI / 2;
 
     ctx.fillStyle = '#202020';

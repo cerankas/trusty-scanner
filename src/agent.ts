@@ -1,5 +1,11 @@
 export class Agent {
-  constructor(public x: number, public y: number, public dx: number, public dy: number, public r: number, public c: string) {}
+  dx: number;
+  dy: number;
+
+  constructor(public x: number, public y: number, v: number, d: number, public r: number, public c: string) {
+    this.dx = v * Math.sin(d);
+    this.dy = v * Math.cos(d);
+  }
 
   move(dt: number) {
     this.x += this.dx * dt;
