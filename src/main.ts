@@ -1,4 +1,5 @@
 import { Agent } from "./agent";
+import { collideAgents } from "./collide";
 import { Keyboard } from "./keyboard";
 import { Player } from "./player";
 import { Screen } from "./screen";
@@ -30,6 +31,11 @@ function animate(t: number) {
   player.move(keyboard.keys, dt);
   for (const agent of agents) agent.move(dt);
   for (const agent of agents) agent.limit(0, 0, screen.canvas.width, screen.canvas.height);
+  for (let i = 0; i < agents.length; i++) {
+    for (let j = i + 1; j < agents.length; j++) {
+      collideAgents(agents[i], agents[j]);
+    }
+  }
   
   screen.clear();
   player.drawRay(screen.ctx);
