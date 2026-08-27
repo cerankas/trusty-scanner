@@ -1,5 +1,5 @@
 import { Agent } from "./agent";
-import { collideAgents } from "./collide";
+import { collideAgents, areColliding } from "./collide";
 import { Keyboard } from "./keyboard";
 import { Player } from "./player";
 import { Screen } from "./screen";
@@ -25,31 +25,23 @@ export class Game {
   }
 
   initAgents() {
-    const maxx = this.screen.width;
-    const maxy = this.screen.height;
-
-    for (let i = 0; i < config.activeCount; i++) {
-      this.agents.push(new Agent(
-        rnd(maxx),
-        rnd(maxy), 
-        config.minSpeed + rnd(config.maxSpeed - config.minSpeed),
-        rnd(2 * Math.PI), 
-        config.r,
-        config.activeColor)
-      );
-    }
-    
-    for (let i = 0; i < config.neutralCount; i++) {
-      this.agents.push(new Agent(
-        rnd(maxx),
-        rnd(maxy),
-        config.minSpeed + rnd(config.maxSpeed - config.minSpeed),
-        rnd(2 * Math.PI), 
-        config.r,
-        config.neutralColor)
-      );
-    }
+    for (let i = 0; i < config.activeCount; i++) this.spawnAgent(true);
+    for (let i = 0; i < config.neutralCount; i++) this.spawnAgent(false);
   }
+
+  spawnAgent(active: boolean, onScreen = true) {
+    const hv = rnd(2) < 1;
+    const x = onScreen ||  hv? rnd(this.screen.width) : (rnd(2) < 1 ? -rnd(config.r) : this.screen.width + rnd(config.r));
+    const y = onScreen || !hv? rnd(this.screen.height) : (rnd(2) < 1 ? -rnd(config.r) : this.screen.height + rnd(config.r));
+
+    const v = config.minSpeed + rnd(config.maxSpeed - config.minSpeed);
+    const d = rnd(2 * Math.PI);
+
+    const r = config.r;
+    const c = active ? config.activeColor : config.neutralColor;
+
+    this.agents.push(new Agent(x, y, v, d, r, c));
+  } 
 
   move(dt: number) {
     this.player.move(this.keyboard.keys, dt);
@@ -61,6 +53,12 @@ export class Game {
     for (let i = 0; i < this.agents.length; i++) {
       for (let j = i + 1; j < this.agents.length; j++) {
         collideAgents(this.agents[i], this.agents[j]);
+      }
+    }
+
+    for (const agent of this.agents) {
+      if (areColliding(this.player, agent)) {
+        this.onAgentHit(agent);
       }
     }
   }
@@ -81,5 +79,18 @@ export class Game {
     this.player.draw(ctx);
 
     this.scoreDisplay.innerText = `Score: ${this.score}`;
+  }
+
+  onAgentHit(agent: Agent) {
+    if (agent.c == config.activeColor) {
+      this.agents.splice(this.agents.indexOf(agent), 1);
+      this.score++;
+      this.spawnAgent(true, false);
+      this.spawnAgent(false, false);
+    }
+    else {
+      this.agents.splice(this.agents.indexOf(agent), 1);
+      if (this.score > 0) this.score--;
+    }
   }
 }

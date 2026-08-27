@@ -1,13 +1,26 @@
 interface Collidable {
   x: number;
   y: number;
-  dx: number;
-  dy: number;
   r: number;
 }
 
+interface CollidableAgent extends Collidable {
+  dx: number;
+  dy: number;
+}
 
-export function collideAgents(a: Collidable, b: Collidable) {
+
+export function areColliding(a: Collidable, b: Collidable) {
+  if (a == b) return false; // same agent
+
+  const d = Math.hypot(a.x - b.x, a.y - b.y);
+  if (d > a.r + b.r) return false; // not colliding
+
+  return true;
+}
+
+
+export function collideAgents(a: CollidableAgent, b: CollidableAgent) {
   if (a == b) return; // same agent
 
   const d = Math.hypot(a.x - b.x, a.y - b.y);
