@@ -12,6 +12,9 @@ export class Game {
   agents: Agent[];
   player: Player;
 
+  score = 0;
+  scoreDisplay = document.getElementById('score') ?? (() => {throw Error})();
+
   constructor() {
     this.screen = new Screen();
     this.keyboard = new Keyboard();
@@ -76,5 +79,7 @@ export class Game {
     
     this.screen.normalDrawMode();
     this.player.draw(ctx);
+
+    this.scoreDisplay.innerText = `Score: ${this.score}`;
   }
 }
