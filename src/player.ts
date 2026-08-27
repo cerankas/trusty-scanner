@@ -38,7 +38,7 @@ export class Player {
 
     const dx = this.tx - this.x;
     const dy = this.ty - this.y;
-    const d = Math.hypot(dx, dy);
+    const d = Math.max(1, Math.hypot(dx, dy));
 
     const vx = dx / d;
     const vy = dy / d;
