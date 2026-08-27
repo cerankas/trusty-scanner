@@ -16,6 +16,7 @@ function animate(time: number) {
   
   game.move(dt);
   game.draw();
+  game.updateAudio();
 }
 
 

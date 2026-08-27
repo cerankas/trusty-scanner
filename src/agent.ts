@@ -1,6 +1,11 @@
 export class Agent {
+  static id = 0;
+
+  id = Agent.id++;
+  
   dx: number;
   dy: number;
+
 
   constructor(public x: number, public y: number, v: number, d: number, public r: number, public c: string) {
     this.dx = v * Math.sin(d);

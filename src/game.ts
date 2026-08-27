@@ -4,9 +4,12 @@ import { Player } from "./player";
 import { Screen } from "./screen";
 import { rnd } from "./utils";
 import { config } from "./config";
+import { Audio } from "./audio";
 
 export class Game {
   screen: Screen;
+  audio: Audio;
+
   agents: Agent[];
   player: Player;
 
@@ -18,6 +21,7 @@ export class Game {
 
   constructor() {
     this.screen = new Screen();
+    this.audio = new Audio();
 
     this.agents = [];
     this.player = new Player(this.screen.width / 2, this.screen.height/2, config.r, config.playerColor);
@@ -85,6 +89,23 @@ export class Game {
     this.player.draw(ctx);
 
     this.scoreDisplay.innerText = `Score: ${this.score}`;
+  }
+
+  updateAudio() {
+    this.audio.resetVoices();
+
+    for (const agent of this.agents) {
+      const {x, y, r} = agent;
+      if (this.player.inRay(x, y, r)) {
+        const speed = Math.hypot(agent.dx, agent.dy);
+        const distance = Math.hypot(this.player.x - agent.x, this.player.y - agent.y);
+        const type = agent.c == 'green' ? 1 : 0;
+
+        this.audio.scanSound(agent.id, speed, distance, type);
+      }
+    }
+
+    this.audio.purgeVoices();
   }
 
   onAgentHit(agent: Agent) {

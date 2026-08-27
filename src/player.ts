@@ -1,6 +1,12 @@
 export class Player {
   tx: number;
   ty: number;
+  alpha = 0;
+  delta = 0;
+  x1 = 0;
+  y1 = 0;
+  x2 = 0;
+  y2 = 0;
   range = 0;
   speed = 0;
   acceleration: number;
@@ -65,6 +71,35 @@ export class Player {
     ctx.arc(this.x, this.y, range, alpha - delta, alpha + delta);
     ctx.lineTo(this.x, this.y);
     ctx.fill();
+
+    this.alpha = alpha;
+    this.range = range;
+    this.delta = delta;
+
+    this.x1 = this.x + dx * Math.cos(delta) - dy * Math.sin(delta);
+    this.y1 = this.y + dx * Math.sin(delta) + dy * Math.cos(delta);
+    this.x2 = this.x + dx * Math.cos(delta) + dy * Math.sin(delta);
+    this.y2 = this.y - dx * Math.sin(delta) + dy * Math.cos(delta);
+  }
+
+  inRay(x: number, y: number, r: number) {
+    const dx = x - this.x;
+    const dy = y - this.y;
+
+    const range = Math.hypot(dx, dy)
+    const alpha = Math.atan2(dy, dx);
+
+    let delta = Math.abs((alpha - this.alpha) % (2 * Math.PI));
+    if (delta > Math.PI) delta = 2 * Math.PI - delta;
+
+    if (range < this.range + r && delta < this.delta) return true;
+
+    if (range < this.range && delta < this.delta + Math.atan2(r, range)) return true;
+
+    if (Math.hypot(x - this.x1, y - this.y1) < r) return true;
+    if (Math.hypot(x - this.x2, y - this.y2) < r) return true;
+
+    return false;
   }
 
   draw(ctx: CanvasRenderingContext2D) {
