@@ -7,6 +7,9 @@ export class Screen {
     this.canvas.height = window.innerHeight;
   }
 
+  get width() { return this.canvas.width; }
+  get height() { return this.canvas.height; }
+
   clear() {
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
