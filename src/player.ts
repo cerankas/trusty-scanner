@@ -1,12 +1,14 @@
 export class Player {
-  tx = 0;
-  ty = 0;
+  tx: number;
+  ty: number;
   range = 0;
   speed = 0;
   acceleration: number;
   mouseButtons = 0;
 
   constructor(public x: number, public y: number, public r: number, public c: string) {
+    this.tx = this.x;
+    this.ty = this.y;
     this.acceleration = this.r / 100;
     window.addEventListener('pointermove', this.pointermove);
     window.addEventListener('pointerdown', this.pointerdown);
@@ -26,8 +28,8 @@ export class Player {
     this.mouseButtons = e.buttons;
   }
 
-  move(keys: Record<string, number>, dt: number) {
-    if (keys[' '] || this.mouseButtons) {
+  move(dt: number) {
+    if (this.mouseButtons) {
       this.speed += this.acceleration * dt;
       if (this.speed > 1) this.speed = 1;
     }

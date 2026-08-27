@@ -1,6 +1,5 @@
 import { Agent } from "./agent";
 import { collideAgents, areColliding } from "./collide";
-import { Keyboard } from "./keyboard";
 import { Player } from "./player";
 import { Screen } from "./screen";
 import { rnd } from "./utils";
@@ -8,20 +7,27 @@ import { config } from "./config";
 
 export class Game {
   screen: Screen;
-  keyboard: Keyboard;
   agents: Agent[];
   player: Player;
 
   score = 0;
   scoreDisplay = document.getElementById('score') ?? (() => {throw Error})();
 
+  paused = true;
+  pausedMessage = document.getElementById('pause') ?? (() => {throw Error})();
+
   constructor() {
     this.screen = new Screen();
-    this.keyboard = new Keyboard();
+
     this.agents = [];
     this.player = new Player(this.screen.width / 2, this.screen.height/2, config.r, config.playerColor);
 
     this.initAgents();
+
+    window.addEventListener('keypress', this.onkeypress);
+    this.pausedMessage.addEventListener('click', () => this.setPaused(false));
+    
+    this.setPaused(this.paused);
   }
 
   initAgents() {
@@ -44,7 +50,7 @@ export class Game {
   } 
 
   move(dt: number) {
-    this.player.move(this.keyboard.keys, dt);
+    this.player.move(dt);
 
     for (const agent of this.agents) agent.move(dt);
 
@@ -92,5 +98,14 @@ export class Game {
       this.agents.splice(this.agents.indexOf(agent), 1);
       if (this.score > 0) this.score--;
     }
+  }
+
+  onkeypress = (e: KeyboardEvent) => {
+    if (e.key == ' ') this.setPaused(!this.paused);
+  }
+
+  setPaused(state: boolean) {
+    this.paused = state;
+    this.pausedMessage.hidden = !state;
   }
 }
