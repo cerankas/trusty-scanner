@@ -51,7 +51,7 @@ export class Player {
     const vx = dx / d;
     const vy = dy / d;
     
-    const delta = this.speed * Math.max(0, d - 5 * this.r) ** .5 / 20;
+    const delta = this.speed * Math.max(0, d - this.r) ** .5 / 20;
 
     this.x += vx * delta * dt;
     this.y += vy * delta * dt;
@@ -61,7 +61,7 @@ export class Player {
     const dx = this.tx - this.x;
     const dy = this.ty - this.y;
 
-    const range = Math.max(5 * this.r, Math.hypot(dx, dy));
+    const range = Math.max(5 * this.r, Math.hypot(dx, dy) + 80);
     const alpha = Math.atan2(dy, dx);
     const width = 90 * (10 * this.r / range) ** 2;
     const delta = width / 180 * Math.PI / 2;
