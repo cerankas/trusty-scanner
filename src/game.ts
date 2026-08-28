@@ -130,5 +130,11 @@ export class Game {
   setPaused(state: boolean) {
     this.paused = state;
     this.pausedMessage.hidden = !state;
+    
+    if (this.paused) {
+      this.audio.resetVoices();
+      this.audio.purgeVoices();
+      console.log(this.audio.voices)
+    }
   }
 }
