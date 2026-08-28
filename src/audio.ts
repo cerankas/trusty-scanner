@@ -38,7 +38,7 @@ class Voice {
     const now = this.ctx.currentTime;
     this.osc.frequency.exponentialRampToValueAtTime(Math.max(20, 10000 * speed + 1000 * this.type), now + 0.05);
     this.lfo.frequency.exponentialRampToValueAtTime(Math.max(20, distance / 10), now + 0.05);
-    this.gainNode.gain.linearRampToValueAtTime(Math.max(0, Math.min(1, 100 / (distance + 10))) * .5, now + 0.05);
+    this.gainNode.gain.linearRampToValueAtTime(Math.max(0, Math.min(.3, 100 / (distance + 10))) * .5, now + 0.05);
   }
   
   terminate() {
