@@ -43,13 +43,18 @@ class Voice {
   
   terminate() {
     const now = this.ctx.currentTime;
-    this.gainNode.gain.linearRampToValueAtTime(0, now + 0.05);
 
-    setTimeout(() => {
+    this.gainNode.gain.linearRampToValueAtTime(0, now + .05);
+    
+    this.osc.stop(now + .05);
+    this.lfo.stop(now + .05);
+
+    this.osc.onended = () => {
       this.osc.disconnect();
       this.lfo.disconnect();
       this.gainNode.disconnect();
-    }, 100);
+      this.lfoGain.disconnect();
+    };
   }
 }
 
