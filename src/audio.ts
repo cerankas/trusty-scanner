@@ -70,6 +70,11 @@ export class Audio {
     this.voices.push(new Voice(this.ctx, id, speed, distance, type));
   }
 
+  scoreSound(delta: number) {
+    if (!this.ctx) this.ctx = new window.AudioContext();
+    scoreSound(this.ctx, delta);
+  }
+
   resetVoices() {
     for (const voice of this.voices) voice.updated = false;
   }
@@ -82,4 +87,52 @@ export class Audio {
       }
     }
   }
+}
+
+
+function scoreSound(ctx: AudioContext, delta: number) {
+  const now = ctx.currentTime;
+
+  const osc = ctx.createOscillator();
+  osc.type = "triangle";
+
+  const gainNode = ctx.createGain();
+  gainNode.gain.setValueAtTime(0, now);
+
+  gainNode.gain.linearRampToValueAtTime(1, now + 0.05);
+
+  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+  if (delta > 0) {
+    osc.frequency.setValueAtTime(800, now);
+    osc.frequency.exponentialRampToValueAtTime(2000, now + 0.3);
+  }
+  else {
+    osc.frequency.setValueAtTime(2000, now);
+    osc.frequency.exponentialRampToValueAtTime(400, now + 0.3);
+  }
+
+  const lfo = ctx.createOscillator();
+  lfo.type = "sine";
+  lfo.frequency.value = 60;
+  const lfoGain = ctx.createGain();
+  lfoGain.gain.value = 120;
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+
+  osc.connect(gainNode);
+  gainNode.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.55);
+
+  lfo.start(now);
+  lfo.stop(now + 0.55);
+
+  osc.onended = () => {
+    osc.disconnect();
+    lfo.disconnect();
+    lfoGain.disconnect();
+    gainNode.disconnect();
+  };
 }

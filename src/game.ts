@@ -112,12 +112,14 @@ export class Game {
     if (agent.c == config.activeColor) {
       this.agents.splice(this.agents.indexOf(agent), 1);
       this.score++;
+      this.audio.scoreSound(1);
       this.spawnAgent(true, false);
       this.spawnAgent(false, false);
     }
     else {
       this.agents.splice(this.agents.indexOf(agent), 1);
       if (this.score > 0) this.score--;
+      this.audio.scoreSound(-1);
     }
   }
 
