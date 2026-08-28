@@ -63,6 +63,10 @@ export class Audio {
   ctx: AudioContext | null = null;
   voices: Voice[] = [];
 
+  constructor() {
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.ctx?.suspend(); else this.ctx?.resume(); });
+  }
+
   scanSound(id: number, speed: number, distance: number, type: number) {
     if (!this.ctx) this.ctx = new window.AudioContext();
 
