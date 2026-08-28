@@ -119,6 +119,7 @@ export class Game {
     else {
       this.agents.splice(this.agents.indexOf(agent), 1);
       if (this.score > 0) this.score--;
+      else this.spawnAgent(false, false);
       this.audio.scoreSound(-1);
     }
   }
