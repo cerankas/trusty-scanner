@@ -7,7 +7,7 @@ game.draw();
 let lastTime = 0;
 
 function animate(time: number) {
-  const dt = time - lastTime;
+  const dt = Math.min(50, time - lastTime);
   lastTime = time;
 
   requestAnimationFrame(animate);
