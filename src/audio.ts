@@ -89,10 +89,10 @@ export class Audio {
   }
 
   purgeVoices() {
-    for (const voice of this.voices) {
-      if (!voice.updated) {
-        voice.terminate();
-        this.voices.splice(this.voices.indexOf(voice), 1);
+    for (let i = this.voices.length - 1; i >= 0; i--) {
+      if (!this.voices[i].updated) {
+        this.voices[i].terminate();
+        this.voices.splice(i, 1);
       }
     }
   }
