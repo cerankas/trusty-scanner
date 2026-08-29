@@ -56,6 +56,8 @@ export class Game {
   move(dt: number) {
     this.player.move(dt);
 
+    this.player.limit(0, 0, this.screen.width, this.screen.height);
+
     for (const agent of this.agents) agent.move(dt);
 
     for (const agent of this.agents) agent.limit(0, 0, this.screen.width, this.screen.height);

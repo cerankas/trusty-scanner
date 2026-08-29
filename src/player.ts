@@ -57,6 +57,13 @@ export class Player {
     this.y += vy * delta * dt;
   }
 
+  limit(minx: number, miny: number, maxx: number, maxy: number) {
+    if (this.x < minx + this.r) this.x = minx + this.r;
+    if (this.x > maxx - this.r) this.x = maxx - this.r;
+    if (this.y < miny + this.r) this.y = miny + this.r;
+    if (this.y > maxy - this.r) this.y = maxy - this.r;
+  }
+
   drawRay(ctx: CanvasRenderingContext2D) {
     const dx = this.tx - this.x;
     const dy = this.ty - this.y;
