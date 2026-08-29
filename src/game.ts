@@ -6,6 +6,7 @@ import { rnd } from "./utils";
 import { config } from "./config";
 import { Audio } from "./audio";
 
+
 export class Game {
   screen: Screen;
   audio: Audio;
@@ -156,7 +157,6 @@ export class Game {
     if (this.paused) {
       this.audio.resetVoices();
       this.audio.purgeVoices();
-      console.log(this.audio.voices)
     }
   }
 }

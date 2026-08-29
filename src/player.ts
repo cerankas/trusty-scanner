@@ -1,13 +1,21 @@
 export class Player {
+  // coordinates of ray target
   tx: number;
   ty: number;
-  alpha = 0;
-  delta = 0;
+  
+  alpha = 0; // ray heading
+  delta = 0; // ray angular half-width
+  
+  // coordinates of ray end corners
+  // used for determining agent visibility
+  // for scaning sound generation
   x1 = 0;
   y1 = 0;
   x2 = 0;
   y2 = 0;
-  range = 0;
+  
+  range = 0; // ray length
+  
   speed = 0;
   acceleration: number;
 
