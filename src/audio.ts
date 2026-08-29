@@ -103,7 +103,7 @@ function scoreSound(ctx: AudioContext, delta: number) {
   const now = ctx.currentTime;
 
   const osc = ctx.createOscillator();
-  osc.type = "triangle";
+  osc.type = "sine";
 
   const gainNode = ctx.createGain();
   gainNode.gain.setValueAtTime(0, now);
@@ -113,7 +113,7 @@ function scoreSound(ctx: AudioContext, delta: number) {
   gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
 
   if (delta > 0) {
-    osc.frequency.setValueAtTime(800, now);
+    osc.frequency.setValueAtTime(400, now);
     osc.frequency.exponentialRampToValueAtTime(2000, now + 0.3);
   }
   else {
