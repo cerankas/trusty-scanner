@@ -103,6 +103,8 @@ export class Game {
   } 
 
   move(dt: number) {
+    if (this.paused) return;
+
     this.player.move(dt, this.mouseButtons != 0);
 
     this.player.limit(0, 0, this.screen.width, this.screen.height);
@@ -125,6 +127,9 @@ export class Game {
   }
 
   draw() {
+    if (this.paused && !this.screen.mustRedraw) return;
+    this.screen.mustRedraw = false;
+
     const ctx = this.screen.ctx;
 
     this.screen.clear();
@@ -145,14 +150,19 @@ export class Game {
   updateAudio() {
     this.audio.resetVoices();
 
-    for (const agent of this.agents) {
-      const {x, y, r} = agent;
-      if (this.player.inRay(x, y, r)) {
-        const speed = Math.hypot(agent.dx, agent.dy);
-        const distance = Math.hypot(this.player.x - agent.x, this.player.y - agent.y);
-        const type = agent.c == 'green' ? 1 : 0;
+    if (!this.paused) {
+      
+      for (const agent of this.agents) {
+        const {x, y, r} = agent;
+        
+        if (this.player.inRay(x, y, r)) {
+      
+          const speed = Math.hypot(agent.dx, agent.dy);
+          const distance = Math.hypot(this.player.x - agent.x, this.player.y - agent.y);
+          const type = agent.c == 'green' ? 1 : 0;
 
-        this.audio.scanSound(agent.id, speed, distance, type);
+          this.audio.scanSound(agent.id, speed, distance, type);
+        }
       }
     }
 
@@ -195,10 +205,5 @@ export class Game {
   setPaused(state: boolean) {
     this.paused = state;
     this.pausedMessage.hidden = !state;
-    
-    if (this.paused) {
-      this.audio.resetVoices();
-      this.audio.purgeVoices();
-    }
   }
 }

@@ -12,8 +12,6 @@ function animate(time: number) {
 
   requestAnimationFrame(animate);
   
-  if (game.paused) return;
-  
   game.move(dt);
   game.draw();
   game.updateAudio();

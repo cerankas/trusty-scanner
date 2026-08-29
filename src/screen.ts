@@ -3,6 +3,7 @@ export class Screen {
   ctx = this.canvas.getContext('2d') ?? (() => {throw Error})();
 
   scale = 1;
+  mustRedraw = false;
 
   constructor() {
     this.resize();
@@ -22,6 +23,8 @@ export class Screen {
     
     this.ctx.reset();
     this.ctx.scale(this.scale, this.scale);
+
+    this.mustRedraw = true;
   }
 
   clear() {
