@@ -5,6 +5,7 @@ import { Screen } from "./screen";
 import { rnd } from "./utils";
 import { config } from "./config";
 import { Audio } from "./audio";
+import { DestructionEffect } from "./desctructionEffect";
 
 
 export class Game {
@@ -13,6 +14,8 @@ export class Game {
 
   agents: Agent[];
   player: Player;
+  
+  effects: DestructionEffect[] = [];
 
   score = 0;
   scoreDisplay = document.getElementById('score') ?? (() => {throw Error})();
@@ -120,6 +123,12 @@ export class Game {
         this.onAgentHit(agent);
       }
     }
+
+    for (let i = this.effects.length - 1; i >= 0; i--) {
+      const e = this.effects[i];
+      if (e.terminated) this.effects.splice(i, 1);
+      else e.update(dt, this.player);
+    } 
   }
 
   draw() {
@@ -139,6 +148,8 @@ export class Game {
     
     this.screen.normalDrawMode();
     this.player.draw(ctx);
+
+    for (const e of this.effects) e.draw(ctx);
 
     this.scoreDisplay.innerText = `Score: ${this.score}`;
   }
@@ -167,6 +178,7 @@ export class Game {
 
   onAgentHit(agent: Agent) {
     if (agent.c == config.activeColor) {
+      this.effects.push(new DestructionEffect(agent, this.player));
       this.agents.splice(this.agents.indexOf(agent), 1);
       this.score++;
       this.audio.scoreSound(1);
@@ -174,6 +186,7 @@ export class Game {
       this.spawnAgent(false, false);
     }
     else {
+      this.effects.push(new DestructionEffect(agent));
       this.agents.splice(this.agents.indexOf(agent), 1);
       if (this.score > 0) this.score--;
       else this.spawnAgent(false, false);
