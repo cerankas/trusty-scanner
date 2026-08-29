@@ -47,17 +47,59 @@ export class Game {
   }
 
   spawnAgent(active: boolean, onScreen = true) {
-    const hv = rnd(2) < 1;
-    const x = onScreen ||  hv? rnd(this.screen.width) : (rnd(2) < 1 ? -rnd(config.r) : this.screen.width + rnd(config.r));
-    const y = onScreen || !hv? rnd(this.screen.height) : (rnd(2) < 1 ? -rnd(config.r) : this.screen.height + rnd(config.r));
+    for (let i = 0; i < 1000000; i++) {
+      let x: number;
+      let y: number;
 
-    const v = config.minSpeed + rnd(config.maxSpeed - config.minSpeed);
-    const d = rnd(2 * Math.PI);
+      const v = config.minSpeed + rnd(config.maxSpeed - config.minSpeed);
+      const d = rnd(2 * Math.PI);
 
-    const r = config.r;
-    const c = active ? config.activeColor : config.neutralColor;
+      let dx = v * Math.cos(d);
+      let dy = v * Math.sin(d);
 
-    this.agents.push(new Agent(x, y, v, d, r, c));
+      if (onScreen) {
+        // inside screen
+        x = config.r + rnd(this.screen.width - config.r);
+        y = config.r + rnd(this.screen.height - config.r);
+      }
+      else {
+        if (rnd(2) < 1) {
+          // behind horizontal edge
+          x = config.r + rnd(this.screen.width - config.r);
+          y = (rnd(2) < 1) ? -config.r : this.screen.height + config.r;
+
+          if (Math.abs(dx) > Math.abs(dy)) [dx, dy] = [dy, dx];
+          if (y < 0) y = Math.abs(dy);
+          else y = -Math.abs(dy);
+        }
+        else {
+          // behind vertical edge          
+          x = (rnd(2) < 1) ? -config.r : this.screen.width + config.r;
+          y = config.r + rnd(this.screen.height - config.r);
+
+          if (Math.abs(dx) < Math.abs(dy)) [dx, dy] = [dy, dx];
+          if (x < 0) x = Math.abs(dx);
+          else x = -Math.abs(dx);
+        }
+      }
+
+      const playerDistanceLimit = onScreen ? config.r * 10 : config.r * 50;
+      if (Math.hypot(x - this.player.x, y - this.player.y) < playerDistanceLimit) continue;
+
+      let collision = false;
+      for (const a of this.agents) {
+        if (Math.hypot(x - a.x, y - a.y) < 2 * config.r) collision = true;
+      }
+      if (collision) continue;
+      
+      const r = config.r;
+      const c = active ? config.activeColor : config.neutralColor;
+      
+      this.agents.push(new Agent(x, y, dx, dy, r, c));
+      return;
+    }
+
+    throw Error('Could not generate valid coordinates for spawning an agent');
   } 
 
   move(dt: number) {

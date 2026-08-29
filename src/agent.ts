@@ -3,14 +3,7 @@ export class Agent {
 
   id = Agent.id++;
   
-  dx: number;
-  dy: number;
-
-
-  constructor(public x: number, public y: number, v: number, d: number, public r: number, public c: string) {
-    this.dx = v * Math.sin(d);
-    this.dy = v * Math.cos(d);
-  }
+  constructor(public x: number, public y: number, public dx: number, public dy: number, public r: number, public c: string) {}
 
   move(dt: number) {
     this.x += this.dx * dt;
