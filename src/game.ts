@@ -69,8 +69,6 @@ export class Game {
           y = (rnd(2) < 1) ? -config.r : this.screen.height + config.r;
 
           if (Math.abs(dx) > Math.abs(dy)) [dx, dy] = [dy, dx];
-          if (y < 0) y = Math.abs(dy);
-          else y = -Math.abs(dy);
         }
         else {
           // behind vertical edge          
@@ -78,8 +76,6 @@ export class Game {
           y = config.r + rnd(this.screen.height - config.r);
 
           if (Math.abs(dx) < Math.abs(dy)) [dx, dy] = [dy, dx];
-          if (x < 0) x = Math.abs(dx);
-          else x = -Math.abs(dx);
         }
       }
 
