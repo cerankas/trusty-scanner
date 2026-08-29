@@ -19,6 +19,8 @@ export class Game {
   paused = true;
   pausedMessage = document.getElementById('pause') ?? (() => {throw Error})();
 
+  mouseButtons = 0;
+
   constructor() {
     this.screen = new Screen();
     this.audio = new Audio();
@@ -29,6 +31,10 @@ export class Game {
     this.initAgents();
 
     window.addEventListener('keypress', this.onkeypress);
+    window.addEventListener('pointermove', this.pointermove);
+    window.addEventListener('pointerdown', this.pointerdown);
+    window.addEventListener('pointerup', this.pointerup);
+
     this.pausedMessage.addEventListener('click', () => this.setPaused(false));
     
     this.setPaused(this.paused);
@@ -54,7 +60,7 @@ export class Game {
   } 
 
   move(dt: number) {
-    this.player.move(dt);
+    this.player.move(dt, this.mouseButtons != 0);
 
     this.player.limit(0, 0, this.screen.width, this.screen.height);
 
@@ -129,6 +135,19 @@ export class Game {
   onkeypress = (e: KeyboardEvent) => {
     if (e.key == ' ') this.setPaused(!this.paused);
   }
+
+  pointermove = (e: MouseEvent) => {
+    this.player.setTarget(...this.screen.fromScreen(e.x, e.y));
+  }
+
+  pointerdown = (e: MouseEvent) => {
+    this.mouseButtons = e.buttons;
+  }
+
+  pointerup = (e: MouseEvent) => {
+    this.mouseButtons = e.buttons;
+  }
+
 
   setPaused(state: boolean) {
     this.paused = state;

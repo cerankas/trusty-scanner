@@ -2,16 +2,30 @@ export class Screen {
   canvas = <HTMLCanvasElement> document.getElementById('canvas');
   ctx = this.canvas.getContext('2d') ?? (() => {throw Error})();
 
+  scale = 1;
+
   constructor() {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
+    this.resize();
+    window.addEventListener('resize', this.resize);
   }
 
-  get width() { return this.canvas.width; }
-  get height() { return this.canvas.height; }
+  get width() { return this.canvas.width / this.scale; }
+  get height() { return this.canvas.height / this.scale; }
+
+  fromScreen(x: number, y: number): [number, number] { return [x / this.scale, y / this.scale]; }
+
+  resize = () => {
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+    
+    this.scale = (window.innerWidth * window.innerHeight / (2560 * 1440)) ** .5;
+    
+    this.ctx.reset();
+    this.ctx.scale(this.scale, this.scale);
+  }
 
   clear() {
-    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.clearRect(0, 0, this.width, this.height);
   }
 
   normalDrawMode() {

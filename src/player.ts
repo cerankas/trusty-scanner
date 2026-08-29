@@ -10,32 +10,20 @@ export class Player {
   range = 0;
   speed = 0;
   acceleration: number;
-  mouseButtons = 0;
 
   constructor(public x: number, public y: number, public r: number, public c: string) {
     this.tx = this.x;
     this.ty = this.y;
     this.acceleration = this.r / 100;
-    window.addEventListener('pointermove', this.pointermove);
-    window.addEventListener('pointerdown', this.pointerdown);
-    window.addEventListener('pointerup', this.pointerup);
   }
 
-  pointermove = (e: MouseEvent) => {
-    this.tx = e.x;
-    this.ty = e.y;
+  setTarget(x: number, y: number) {
+    this.tx = x;
+    this.ty = y;
   }
 
-  pointerdown = (e: MouseEvent) => {
-    this.mouseButtons = e.buttons;
-  }
-
-  pointerup = (e: MouseEvent) => {
-    this.mouseButtons = e.buttons;
-  }
-
-  move(dt: number) {
-    if (this.mouseButtons) {
+  move(dt: number, go: boolean) {
+    if (go) {
       this.speed += this.acceleration * dt;
       if (this.speed > 1) this.speed = 1;
     }
