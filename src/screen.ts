@@ -8,6 +8,7 @@ export class Screen {
   constructor() {
     this.resize();
     window.addEventListener('resize', this.resize);
+    window.oncontextmenu = () => false;
   }
 
   get width() { return this.canvas.width / this.scale; }

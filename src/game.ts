@@ -6,6 +6,7 @@ import { rnd } from "./utils";
 import { config } from "./config";
 import { Audio } from "./audio";
 import { DestructionEffect } from "./desctructionEffect";
+import { ScanPulse } from "./scanPulse";
 
 
 export class Game {
@@ -16,6 +17,7 @@ export class Game {
   player: Player;
   
   effects: DestructionEffect[] = [];
+  scanPulse = new ScanPulse();
 
   score = 0;
   scoreDisplay = document.getElementById('score') ?? (() => {throw Error})();
@@ -23,7 +25,7 @@ export class Game {
   paused = true;
   pausedMessage = document.getElementById('pause') ?? (() => {throw Error})();
 
-  mouseButtons = 0;
+  go = false;
 
   constructor() {
     this.screen = new Screen();
@@ -35,9 +37,9 @@ export class Game {
     this.initAgents();
 
     window.addEventListener('keypress', this.onkeypress);
-    window.addEventListener('pointermove', this.pointermove);
-    window.addEventListener('pointerdown', this.pointerdown);
-    window.addEventListener('pointerup', this.pointerup);
+    window.addEventListener('mousemove', this.mousemove);
+    window.addEventListener('mousedown', this.mousedown);
+    window.addEventListener('mouseup', this.mouseup);
 
     this.pausedMessage.addEventListener('click', () => this.setPaused(false));
     
@@ -91,10 +93,7 @@ export class Game {
       }
       if (collision) continue;
       
-      const r = config.r;
-      const c = active ? config.activeColor : config.neutralColor;
-      
-      this.agents.push(new Agent(x, y, dx, dy, r, c));
+      this.agents.push(new Agent(x, y, dx, dy, config.r, active));
       return;
     }
 
@@ -104,7 +103,7 @@ export class Game {
   move(dt: number) {
     if (this.paused) return;
 
-    this.player.move(dt, this.mouseButtons != 0);
+    this.player.move(dt, this.go);
 
     this.player.limit(0, 0, this.screen.width, this.screen.height);
 
@@ -129,6 +128,9 @@ export class Game {
       if (e.terminated) this.effects.splice(i, 1);
       else e.update(dt, this.player);
     } 
+
+    this.scanPulse.update(dt, this.screen.width, this.screen.height);
+    if (!this.scanPulse.active) this.player.cooldown(dt);
   }
 
   draw() {
@@ -138,13 +140,14 @@ export class Game {
     const ctx = this.screen.ctx;
 
     this.screen.clear();
-    this.player.drawRay(ctx);
+    if (!this.scanPulse.active) this.player.drawRay(ctx);
+    else this.scanPulse.draw(ctx);
 
     this.screen.onlyOverdrawMode();
-    for (const agent of this.agents) agent.draw(ctx);
+    for (const agent of this.agents) agent.draw(ctx, true);
     
     this.screen.noOverdrawMode();
-    for (const agent of this.agents) agent.draw(ctx, config.neutralColor);
+    for (const agent of this.agents) agent.draw(ctx, false);
     
     this.screen.normalDrawMode();
     this.player.draw(ctx);
@@ -161,14 +164,17 @@ export class Game {
       
       for (const agent of this.agents) {
         const {x, y, r} = agent;
-        
-        if (this.player.inRay(x, y, r)) {
+
+        const inPulseOrRay = this.scanPulse.active ? this.scanPulse.inPulse(x, y, r) : this.player.inRay(x, y, r);
+
+        if (inPulseOrRay) {
       
           const speed = Math.hypot(agent.dx, agent.dy);
           const distance = Math.hypot(this.player.x - agent.x, this.player.y - agent.y);
-          const type = agent.c == 'green' ? 1 : 0;
 
-          this.audio.scanSound(agent.id, speed, distance, type);
+          this.audio.scanSound(agent.id, speed, distance, agent.active);
+         
+          if (this.scanPulse.active) agent.scanTimer = 1;
         }
       }
     }
@@ -177,7 +183,7 @@ export class Game {
   }
 
   onAgentHit(agent: Agent) {
-    if (agent.c == config.activeColor) {
+    if (agent.active) {
       this.effects.push(new DestructionEffect(agent, this.player));
       this.agents.splice(this.agents.indexOf(agent), 1);
       this.score++;
@@ -198,18 +204,23 @@ export class Game {
     if (e.key == ' ') this.setPaused(!this.paused);
   }
 
-  pointermove = (e: MouseEvent) => {
+  mousemove = (e: MouseEvent) => {
     this.player.setTarget(...this.screen.fromScreen(e.x, e.y));
   }
 
-  pointerdown = (e: MouseEvent) => {
-    this.mouseButtons = e.buttons;
+  mousedown = (e: MouseEvent) => {
+    if (e.button == 0) this.go = true;
+    
+    if (e.button == 2 && !this.player.pulseCooldown) {
+      this.scanPulse.start(this.player.x, this.player.y, this.player.r);
+      this.player.pulseCooldown = 1;
+      this.player.rayCharge = 0;
+    }
   }
 
-  pointerup = (e: MouseEvent) => {
-    this.mouseButtons = e.buttons;
+  mouseup = (e: MouseEvent) => {
+    if (e.button == 0) this.go = false;
   }
-
 
   setPaused(state: boolean) {
     this.paused = state;

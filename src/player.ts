@@ -19,6 +19,9 @@ export class Player {
   speed = 0;
   acceleration: number;
 
+  pulseCooldown = 0;
+  rayCharge = 0;
+
   constructor(public x: number, public y: number, public r: number, public c: string) {
     this.tx = this.x;
     this.ty = this.y;
@@ -52,6 +55,11 @@ export class Player {
     this.x += vx * delta * dt;
     this.y += vy * delta * dt;
   }
+  
+  cooldown(dt: number) {
+    this.pulseCooldown = Math.max(0, this.pulseCooldown - dt / 10000);
+    if (this.rayCharge < 1) this.rayCharge = Math.min(1, this.rayCharge + dt / 250);
+  }
 
   limit(minx: number, miny: number, maxx: number, maxy: number) {
     if (this.x < minx + this.r) this.x = minx + this.r;
@@ -64,7 +72,7 @@ export class Player {
     const dx = this.tx - this.x;
     const dy = this.ty - this.y;
 
-    const range = Math.max(5 * this.r, Math.hypot(dx, dy) + 80);
+    const range = Math.max(5 * this.r, Math.hypot(dx, dy) + 80) * this.rayCharge;
     const alpha = Math.atan2(dy, dx);
     const width = 90 * (10 * this.r / range) ** 2;
     const delta = width / 180 * Math.PI / 2;
@@ -111,5 +119,12 @@ export class Player {
     ctx.beginPath()
     ctx.arc(this.x, this.y, this.r, 0, 2*Math.PI);
     ctx.stroke();
+    
+    if (this.pulseCooldown) {
+      ctx.strokeStyle = 'white';
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r - 2, 1.5 * Math.PI, (1.5 - 2 * this.pulseCooldown) * Math.PI, true);
+      ctx.stroke();
+    }
   }
 }

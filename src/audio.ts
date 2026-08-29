@@ -6,7 +6,7 @@ class Voice {
 
   updated = true;
 
-  constructor(public ctx: AudioContext, public id: number, public speed: number, public distance: number, public type: number) {
+  constructor(public ctx: AudioContext, public id: number, public speed: number, public distance: number, public active: boolean) {
     this.osc = this.ctx.createOscillator();
     this.osc.type = "sine";
     
@@ -36,7 +36,7 @@ class Voice {
     this.updated = true;
 
     const now = this.ctx.currentTime;
-    this.osc.frequency.exponentialRampToValueAtTime(Math.max(20, 10000 * speed + 1000 * this.type), now + 0.05);
+    this.osc.frequency.exponentialRampToValueAtTime(Math.max(20, 10000 * speed + (this.active ? 1000 : 0)), now + 0.05);
     this.lfo.frequency.exponentialRampToValueAtTime(Math.max(20, distance / 10), now + 0.05);
     this.gainNode.gain.linearRampToValueAtTime(Math.max(0, Math.min(.3, 100 / (distance + 10))) * .5, now + 0.05);
   }
@@ -67,7 +67,7 @@ export class Audio {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.ctx?.suspend(); else this.ctx?.resume(); });
   }
 
-  scanSound(id: number, speed: number, distance: number, type: number) {
+  scanSound(id: number, speed: number, distance: number, active: boolean) {
     if (!this.ctx) this.ctx = new window.AudioContext();
 
     for (const voice of this.voices) {
@@ -76,7 +76,7 @@ export class Audio {
       return;
     }
 
-    this.voices.push(new Voice(this.ctx, id, speed, distance, type));
+    this.voices.push(new Voice(this.ctx, id, speed, distance, active));
   }
 
   scoreSound(delta: number) {
