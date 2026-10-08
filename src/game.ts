@@ -7,6 +7,7 @@ import { config } from "./config";
 import { Audio } from "./audio";
 import { DestructionEffect } from "./desctructionEffect";
 import { ScanPulse } from "./scanPulse";
+import { Score } from "./score";
 
 
 export class Game {
@@ -19,11 +20,13 @@ export class Game {
   effects: DestructionEffect[] = [];
   scanPulse = new ScanPulse();
 
-  score = 0;
+  score = new Score();
   scoreDisplay = document.getElementById('score') ?? (() => {throw Error})();
+  bestScoreDisplay = document.getElementById('bestScore') ?? (() => {throw Error})();
 
   paused = true;
-  pausedMessage = document.getElementById('pause') ?? (() => {throw Error})();
+  pausedMessage = document.getElementById('pauseDiv') ?? (() => {throw Error})();
+  unpauseButton = document.getElementById('unpauseButton') ?? (() => {throw Error})();
 
   go = false;
 
@@ -41,7 +44,7 @@ export class Game {
     window.addEventListener('mousedown', this.mousedown);
     window.addEventListener('mouseup', this.mouseup);
 
-    this.pausedMessage.addEventListener('click', () => this.setPaused(false));
+    this.unpauseButton.addEventListener('click', () => this.setPaused(false));
     
     this.setPaused(this.paused);
   }
@@ -154,7 +157,7 @@ export class Game {
 
     for (const e of this.effects) e.draw(ctx);
 
-    this.scoreDisplay.innerText = `Score: ${this.score}`;
+    this.scoreDisplay.innerText = `Score: ${this.score.current}`;
   }
 
   updateAudio() {
@@ -186,7 +189,7 @@ export class Game {
     if (agent.active) {
       this.effects.push(new DestructionEffect(agent, this.player));
       this.agents.splice(this.agents.indexOf(agent), 1);
-      this.score++;
+      this.score.set(this.score.current + 1);
       this.audio.scoreSound(1);
       this.spawnAgent(true, false);
       this.spawnAgent(false, false);
@@ -194,7 +197,7 @@ export class Game {
     else {
       this.effects.push(new DestructionEffect(agent));
       this.agents.splice(this.agents.indexOf(agent), 1);
-      if (this.score > 0) this.score--;
+      if (this.score.current > 0) this.score.set(this.score.current - 1);
       else this.spawnAgent(false, false);
       this.audio.scoreSound(-1);
     }
@@ -225,5 +228,6 @@ export class Game {
   setPaused(state: boolean) {
     this.paused = state;
     this.pausedMessage.hidden = !state;
+    this.bestScoreDisplay.innerText = `Best score: ${this.score.best}`;
   }
 }
