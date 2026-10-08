@@ -24,9 +24,13 @@ export class Game {
   scoreDisplay = document.getElementById('score') ?? (() => {throw Error})();
   bestScoreDisplay = document.getElementById('bestScore') ?? (() => {throw Error})();
 
+  started = false;
   paused = true;
   pausedMessage = document.getElementById('pauseDiv') ?? (() => {throw Error})();
   unpauseButton = document.getElementById('unpauseButton') ?? (() => {throw Error})();
+
+  restartZeroButton = document.getElementById('restartZero') ?? (() => {throw Error})();
+  restartBestButton = document.getElementById('restartBest') ?? (() => {throw Error})();
 
   go = false;
 
@@ -35,7 +39,7 @@ export class Game {
     this.audio = new Audio();
 
     this.agents = [];
-    this.player = new Player(this.screen.width / 2, this.screen.height/2, config.r, config.playerColor);
+    this.player = new Player(this.screen.width / 2, this.screen.height / 2, config.r, config.playerColor);
 
     this.initAgents();
 
@@ -44,14 +48,29 @@ export class Game {
     window.addEventListener('mousedown', this.mousedown);
     window.addEventListener('mouseup', this.mouseup);
 
+    this.restartZeroButton.addEventListener('click', () => this.restart(0));
+    this.restartBestButton.addEventListener('click', () => this.restart(this.score.milestone));
     this.unpauseButton.addEventListener('click', () => this.setPaused(false));
     
     this.setPaused(this.paused);
   }
 
+  restart(score: number) {
+    this.player.x = this.screen.width / 2;
+    this.player.y = this.screen.height / 2;
+    this.player.pulseCooldown = 0;
+    this.player.rayCharge = 0;
+    this.scanPulse.active = false;
+
+    this.score.set(score); 
+    this.initAgents(); 
+    this.setPaused(false);
+  }
+
   initAgents() {
+    this.agents = [];
     for (let i = 0; i < config.activeCount; i++) this.spawnAgent(true);
-    for (let i = 0; i < config.neutralCount; i++) this.spawnAgent(false);
+    for (let i = 0; i < config.neutralCount + this.score.current; i++) this.spawnAgent(false);
   }
 
   spawnAgent(active: boolean, onScreen = true) {
@@ -228,6 +247,19 @@ export class Game {
   setPaused(state: boolean) {
     this.paused = state;
     this.pausedMessage.hidden = !state;
+
+    if (!state) {
+      this.started = true;
+      return;
+    };
+
+    if (this.started) this.unpauseButton.innerText = `Continue`;
+
+    this.bestScoreDisplay.hidden = !this.score.best;
     this.bestScoreDisplay.innerText = `Best score: ${this.score.best}`;
+    
+    this.restartZeroButton.hidden = !this.score.current;
+    this.restartBestButton.hidden = !this.score.milestone;
+    this.restartBestButton.innerText = `Restart from ${this.score.milestone}`;
   }
 }

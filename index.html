@@ -10,7 +10,7 @@
     
     <style>
       .material-symbols-outlined {font-size:48px; cursor:pointer;}
-      .button {background-color: gray; cursor: pointer;}
+      .button {background-color: gray; cursor: pointer; padding: .5em; border-radius: 1em; text-align: center;}
       .button:hover {background-color: darkgray;}
       body {height:100dvh; overflow:hidden; background-color:black; color:white; font-family:Arial,Helvetica,sans-serif; font-size:xx-large; margin:0; touch-action:none; user-select:none;}
     </style>
@@ -22,16 +22,20 @@
 
     <div id="score" style="position: absolute; left: 0; top: 0;"></div>
 
-    <div id="pauseDiv" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background-color: #404040; padding: 2em; border-radius: 2em;" hidden="true">
-      
-      <div id="bestScore"></div>
-      
-      <br>
-      
-      <div id="unpauseButton" class="button" style="padding: .5em; border-radius: 1em;">
-        Click to play
-      </div>
+    <div id="pauseDiv" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background-color: #404040; padding: 1em; border-radius: 1.5em;" hidden="true">
+      <div style="display: flex; flex-direction: column; gap: .5em;">
+        
+        <div id="bestScore" style="text-align: center;"></div>
+        
+        <div id="restartZero" class="button">Restart from 0</div>
+        
+        <div id="restartBest" class="button">Restart from best score</div>
 
+        <div id="unpauseButton" class="button">
+          Click to play
+        </div>
+        
+      </div>
     </div>
     
     <script type="module" src="/src/main.ts"></script>
