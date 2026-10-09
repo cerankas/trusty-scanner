@@ -8,6 +8,7 @@ import { Audio } from "./audio";
 import { DestructionEffect } from "./desctructionEffect";
 import { ScanPulse } from "./scanPulse";
 import { Score } from "./score";
+import { Firebase } from "./firebase";
 
 
 export class Game {
@@ -16,6 +17,8 @@ export class Game {
 
   agents: Agent[];
   player: Player;
+
+  firebase: Firebase;
   
   effects: DestructionEffect[] = [];
   scanPulse = new ScanPulse();
@@ -23,7 +26,8 @@ export class Game {
   score = new Score();
   scoreDisplay = document.getElementById('score') ?? (() => {throw Error})();
   bestScoreDisplay = document.getElementById('bestScore') ?? (() => {throw Error})();
-
+  leaderboardDisplay = document.getElementById('leaderboard') ?? (() => {throw Error})();
+  
   started = false;
   paused = true;
   pausedMessage = document.getElementById('pauseDiv') ?? (() => {throw Error})();
@@ -40,6 +44,8 @@ export class Game {
 
     this.agents = [];
     this.player = new Player(this.screen.width / 2, this.screen.height / 2, config.r, config.playerColor);
+
+    this.firebase = new Firebase();
 
     this.initAgents();
 
@@ -208,7 +214,7 @@ export class Game {
     if (agent.active) {
       this.effects.push(new DestructionEffect(agent, this.player));
       this.agents.splice(this.agents.indexOf(agent), 1);
-      this.score.set(this.score.current + 1);
+      this.score.set(this.score.current + 1, this.firebase.sendScore);
       this.audio.scoreSound(1);
       this.spawnAgent(true, false);
       this.spawnAgent(false, false);
@@ -254,12 +260,31 @@ export class Game {
     };
 
     if (this.started) this.unpauseButton.innerText = `Continue`;
+    if (!this.started && this.score.current) this.unpauseButton.innerText = 'Continue last game';
 
     this.bestScoreDisplay.hidden = !this.score.best;
-    this.bestScoreDisplay.innerText = `Best score: ${this.score.best}`;
+    this.bestScoreDisplay.innerText = `Your best score: ${this.score.best}`;
     
     this.restartZeroButton.hidden = !this.score.current;
     this.restartBestButton.hidden = !this.score.milestone;
     this.restartBestButton.innerText = `Restart from ${this.score.milestone}`;
+
+    this.firebase.getScores(scores => {
+      const data = [];
+      for (let id in scores) {
+        const {nick, score} = scores[id];
+        data.push({id, nick, score});
+      }
+      
+      data.sort((a, b) => b.score - a.score);
+      
+      const rows = []
+      for (let i = 0; i < data.length; i++) {
+        const {id, nick, score} = data[i];
+        rows.push(`<span style="display: flex; justify-content: space-between; color: ${id == this.firebase.uid ? 'aquamarine' : 'white'}"><span>${i + 1}. ${nick}</span><span>&nbsp;${score}</span></span>`)
+      }
+
+      this.leaderboardDisplay.innerHTML = rows.join('');
+    });
   }
 }
