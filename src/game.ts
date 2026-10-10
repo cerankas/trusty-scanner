@@ -58,6 +58,8 @@ export class Game {
     this.restartBestButton.addEventListener('click', () => this.restart(this.score.milestone));
     this.unpauseButton.addEventListener('click', () => this.setPaused(false));
     
+    this.leaderboardDisplay.innerHTML = localStorage.getItem('leaderboardCache') ?? '';
+
     this.setPaused(this.paused);
   }
 
@@ -285,6 +287,8 @@ export class Game {
       }
 
       this.leaderboardDisplay.innerHTML = rows.join('');
+      
+      localStorage.setItem('leaderboardCache', this.leaderboardDisplay.innerHTML);
     });
   }
 }
