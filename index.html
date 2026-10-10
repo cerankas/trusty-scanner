@@ -12,6 +12,7 @@
       .material-symbols-outlined {font-size:48px; cursor:pointer;}
       .button {background-color: gray; cursor: pointer; padding: .5em; border-radius: 1em; text-align: center;}
       .button:hover {background-color: darkgray;}
+      svg {fill: white; width: 24px}
       body {height:100dvh; overflow:hidden; background-color:black; color:white; font-family:Arial,Helvetica,sans-serif; font-size:xx-large; margin:0; touch-action:none; user-select:none;}
     </style>
   
@@ -36,6 +37,43 @@
 
         <div id="unpauseButton" class="button">
           Click to play
+        </div>
+        
+        <br>
+
+        <div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 28">
+            <path d="
+            M 12 28 L 8 28 C 3.5 28 0.006 24.5 0 20 L 0 8 C 0 3.5 3.5 0 8 0 L 12 0 C 16.5 0 20 3.5 20 8 L 20 20 C 20 24.5 16.5 28 12 28 Z 
+            M 18 20 L 18 17 L 11 17 L 11 26 L 12 26 C 15.5 26 18 23.5 18 20 Z
+            M 2 20 C 2 23.5 4.5 26 8 26 L 9 26 L 9 17 L 2 17 L 2 20 Z
+            M 12 2 L 8 2 C 4.5 2 2 4.5 2 8 L 2 15 L 18 15 L 18 8 C 18 4.5 15.5 2 12 2 Z
+            " transform="matrix(1, 0, 0, -1, 0, 28)"/>
+          </svg>
+          Aim
+          
+          &nbsp;
+
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 28">
+            <path d="
+            M 12 0 L 8 0 C 3.5 0 0 3.5 0 8 L 0 20 C 0 24.5 3.5 28 8 28 L 12 28 C 16.5 28 20 24.5 20 20 L 20 8 C 20 3.5 16.5 0 12 0 Z 
+            M 18 8 L 18 11 L 10 11 L 10 2 L 12 2 C 15.5 2 18 4.5 18 8 Z 
+            M 12 26 L 8 26 C 4.5 26 2 23.5 2 20 L 2 13 L 18 13 L 18 20 C 18 23.5 15.312 25.996 12 26 Z
+            " />
+          </svg>
+          Move
+          
+          &nbsp;
+
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 28">
+            <path d="
+            M 12 0 L 8 0 C 3.5 0 0 3.5 0 8 L 0 20 C 0 24.5 3.5 28 8 28 L 12 28 C 16.5 28 20 24.5 20 20 L 20 8 C 20 3.5 16.5 0 12 0 Z 
+            M 18 8 L 18 11 L 10 11 L 10 2 L 12 2 C 15.5 2 18 4.5 18 8 Z 
+            M 12 26 L 8 26 C 4.5 26 2 23.5 2 20 L 2 13 L 18 13 L 18 20 C 18 23.5 15.312 25.996 12 26 Z
+            " transform="matrix(-1, 0, 0, 1, 20, 0)"/>
+          </svg>
+          Pulse
+
         </div>
         
       </div>
